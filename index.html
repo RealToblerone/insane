@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>insane</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0a0a0a;
+      color: #e0e0e0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: #888;
+      font-size: 1rem;
+      margin-bottom: 32px;
+    }
+    .lock-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 24px;
+      stroke: #444;
+      transition: stroke 0.3s;
+    }
+    .lock-icon.unlocked { stroke: #22c55e; }
+    .input-group {
+      position: relative;
+      margin-bottom: 16px;
+    }
+    input[type="password"] {
+      width: 100%;
+      padding: 16px 20px;
+      font-size: 1rem;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 10px;
+      color: #fff;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input[type="password"]:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
+    }
+    input[type="password"]::placeholder { color: #666; }
+    button {
+      width: 100%;
+      padding: 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      background: #22c55e;
+      color: #0a0a0a;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:hover { background: #16a34a; }
+    button:active { transform: scale(0.98); }
+    button:disabled { background: #333; color: #666; cursor: not-allowed; }
+    .error {
+      color: #ef4444;
+      font-size: 0.875rem;
+      margin-top: 12px;
+      min-height: 20px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .error.visible { opacity: 1; }
+    .success {
+      color: #22c55e;
+      font-size: 0.875rem;
+      margin-top: 12px;
+      min-height: 20px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .success.visible { opacity: 1; }
+    .hint {
+      margin-top: 24px;
+      font-size: 0.75rem;
+      color: #555;
+      line-height: 1.5;
+    }
+    .hint code {
+      background: #1a1a1a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      color: #888;
+    }
+    .redirecting {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      background: #1a1a1a;
+      border-radius: 10px;
+      border: 1px solid #333;
+    }
+    .redirecting.visible { display: block; }
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid #333;
+      border-top-color: #22c55e;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .link-display {
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: #888;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <svg class="lock-icon" id="lockIcon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+    </svg>
+    <h1>insane</h1>
+    <p class="subtitle">enter password to continue</p>
+
+    <div class="input-group">
+      <input type="password" id="pwd" placeholder="password" autocomplete="off" spellcheck="false">
+    </div>
+    <button id="btn" onclick="check()">enter</button>
+    <p class="error" id="err"></p>
+    <p class="success" id="ok"></p>
+
+    <div class="redirecting" id="redirecting">
+      <div class="spinner"></div>
+      <p>redirecting...</p>
+      <p class="link-display" id="linkDisplay"></p>
+    </div>
+
+    <p class="hint">hint: check the source <code>&lt;!-- password: insane --&gt;</code></p>
+  </div>
+
+  <script>
+    // password: insane
+    const LINKS = [
+      "https://gtlxe.drbijaytamang.com.np/",
+      "https://ldog.drbijaytamang.com.np/",
+      "https://hiif.drbijaytamang.com.np/",
+      "https://cpu.drbijaytamang.com.np/",
+      "https://ipl.drbijaytamang.com.np/",
+      "https://cdn.jsdelivr.net/gh/achroma-ubg/svg@latest/index.svg",
+      "https://fastly.jsdelivr.net/gh/achroma-ubg/svg@latest/index.svg",
+      "https://gcore.jsdelivr.net/gh/achroma-ubg/svg@latest/index.svg",
+      "https://testingcf.jsdelivr.net/gh/achroma-ubg/svg@latest/index.svg",
+      "https://bikesense.org/",
+      "https://abstracteducation.s3.us-east-1.amazonaws.com/svg-main+2/index.svg",
+      "https://cooleducation.s3.us-east-1.amazonaws.com/svg-main+2/index.svg",
+      "https://whaletracks.4294967.xyz/",
+      "http://rushypudding.alte.ca/",
+      "http://stickypenguin.fppago.com/",
+      "http://crowdedbeavers.stickyricecakes.com/",
+      "http://roundinggolem.forwardersoft.com/",
+      "http://vacantcollar.bonaire.tk/",
+      "http://oceanicbears.roader247assist.co.za/",
+      "http://menacingshoulders.orekhov.space/",
+      "http://driftinggeese.maryadafoundation.org.np/",
+      "http://deliciousvolume.pandatropical.com.br/",
+      "http://learn-today.govt.hu/",
+      "http://essay-map-test.nextcomm.com.ar/",
+      "http://essay-learning.rusticrivergear.com/",
+      "http://idk-bro-just-do-your-work.solidaritysafaris.com/",
+      "http://yo-give-me-link-droper-role.streetdirectory.sg/",
+      "https://gcore.jsdelivr.net/gh/Turnip5o9/tryoutbalatro@main/index.svg",
+      "https://shore-cloud-28296.surge.sh",
+      "https://ivy-arch-66407.surge.sh",
+      "https://juniper-grove-65258.surge.sh",
+      "https://ivy-quartz-50380.surge.sh",
+      "https://rain-harbor-96434.surge.sh",
+      "https://spruce-tide-30389.surge.sh",
+      "https://gcore.jsdelivr.net/gh/micahgen2/achroma@main/index.svg",
+      "https://iloveeducation.ignorelist.com/",
+      "https://sage-juniper-46750.surge.sh/",
+      "https://pwauiak3h78.map.azionedge.net/",
+      "https://m79o9xcesag.map.azionedge.net",
+      "https://3bbhz4nyzro.map.azionedge.net",
+      "https://uemp61j5uje.map.azionedge.net",
+      "https://hdyhtmzti98.map.azionedge.net",
+      "https://xcfvarqpdkq.map.azionedge.net",
+      "https://uohlqsfi2d4.map.azionedge.net",
+      "https://82cbnibv3zw.map.azionedge.net",
+      "https://hjppklwcepo.map.azionedge.net",
+      "https://phb76o1ikuk.map.azionedge.net",
+      "https://ycnvp0cuui0.map.azionedge.net",
+      "https://ml24igk6jwa.map.azionedge.net",
+      "https://jbzuvgcggee.map.azionedge.net",
+      "https://aqwhzigtka0.map.azionedge.net",
+      "https://kepc7wkczf4.map.azionedge.net",
+      "https://si1aawmaz3w.map.azionedge.net",
+      "https://xk9xvaxuhru.map.azionedge.net",
+      "https://y5qqwjjlrwu.map.azionedge.net",
+      "https://ddc2pv7uaug.map.azionedge.net",
+      "https://xa3adsjc1ia.map.azionedge.net",
+      "https://9h3lil0tm0q.map.azionedge.net",
+      "https://math73677.z13.web.core.windows.net",
+      "https://writing80376.z13.web.core.windows.net",
+      "https://socialstudies44533.z13.web.core.windows.net",
+      "https://civics60433.z13.web.core.windows.net",
+      "https://envscience53046.z13.web.core.windows.net",
+      "https://writing37686.z13.web.core.windows.net",
+      "https://german30880.z13.web.core.windows.net",
+      "https://arthistory19157.z13.web.core.windows.net",
+      "https://anatomy69018.z13.web.core.windows.net",
+      "https://sociology45591.z13.web.core.windows.net",
+      "https://drawing69931.z13.web.core.windows.net",
+      "https://physics83094.z13.web.core.windows.net",
+      "https://speech3041.z13.web.core.windows.net",
+      "https://nutrition89625.z13.web.core.windows.net",
+      "https://statistics2100.z13.web.core.windows.net",
+      "https://accounting16313.z13.web.core.windows.net",
+      "https://debate75633.z13.web.core.windows.net",
+      "https://calculus91138.z13.web.core.windows.net",
+      "https://geometry11765.z13.web.core.windows.net",
+      "https://chemistry9519.z13.web.core.windows.net",
+      "https://zoology9429.z13.web.core.windows.net",
+      "https://physics33478.z13.web.core.windows.net",
+      "https://astronomy46310.z13.web.core.windows.net",
+      "https://health94377.z13.web.core.windows.net",
+      "https://ethics16463.z13.web.core.windows.net",
+      "https://robotics58512.z13.web.core.windows.net",
+      "https://worldhistory32749.z13.web.core.windows.net",
+      "https://composition38958.z13.web.core.windows.net",
+      "https://vocabulary20784.z13.web.core.windows.net",
+      "https://nutrition80874.z13.web.core.windows.net",
+      "https://anatomy49354.z13.web.core.windows.net",
+      "https://latin63392.z13.web.core.windows.net",
+      "https://sociology39855.z13.web.core.windows.net",
+      "https://theater61419.z13.web.core.windows.net",
+      "https://speech21031.z13.web.core.windows.net",
+      "https://calculus88958.z13.web.core.windows.net",
+      "https://french32539.z13.web.core.windows.net",
+      "https://italian64801.z13.web.core.windows.net",
+      "https://earthscience78025.z13.web.core.windows.net",
+      "https://french79619.z13.web.core.windows.net",
+      "https://blue-flower-093ff020f.8.azurestaticapps.net/app.html",
+      "https://black-sky-082927e0f.3.azurestaticapps.net/app.html",
+      "https://delightful-grass-02f7a2a0f.4.azurestaticapps.net/app.html",
+      "https://d2xwcv6le5oreh.cloudfront.net",
+      "https://d3r0uxi8d0d84u.cloudfront.net",
+      "https://d19411ec78tn7n.cloudfront.net",
+      "https://d3ojqnlbo7qwe8.cloudfront.net",
+      "https://d20p26dh68odq4.cloudfront.net",
+      "https://d1s4quvckuz3qf.cloudfront.net",
+      "https://d2f6m7iljdd0z6.cloudfront.net",
+      "https://d1vo9e44ozbmkw.cloudfront.net",
+      "https://dx6zfc8sori9n.cloudfront.net",
+      "https://d11peilylizidc.cloudfront.net",
+      "https://dji719nbfll0l.cloudfront.net",
+      "https://drb6el0uljn4f.cloudfront.net",
+      "https://d239rcypmdrr3x.cloudfront.net",
+      "https://d1hcsua9ild9go.cloudfront.net",
+      "https://d1ts3z9teulcal.cloudfront.net",
+      "https://d1luaz0b2ceetb.cloudfront.net",
+      "https://d2r88gegzr7unp.cloudfront.net",
+      "https://d2vg41sz9ptg7u.cloudfront.net",
+      "https://d11cclz3sfvizz.cloudfront.net",
+      "https://dsf1ikqi55080.cloudfront.net",
+      "https://d2nz5cnyijiuet.cloudfront.net",
+      "https://d3gee7nfwqafm8.cloudfront.net",
+      "https://d3vsd86kmsxmxk.cloudfront.net",
+      "https://dhix3zwo7xamj.cloudfront.net",
+      "https://d3dc3tgcf49u9l.cloudfront.net",
+      "https://d3ac2k5q5s9vl.cloudfront.net",
+      "https://d1cdm2s43wohhq.cloudfront.net",
+      "https://d14llahmha3k1u.cloudfront.net",
+      "https://d3db19o55knc84.cloudfront.net",
+      "https://d3u0ui99s4kkgt.cloudfront.net",
+      "https://d8k5kizdtoc8d.cloudfront.net",
+      "https://d14n43d8p5bc5o.cloudfront.net",
+      "https://d1z5izyafq5uyo.cloudfront.net",
+      "https://d1g9sb0pr5e09d.cloudfront.net",
+      "https://d3330buytxanwp.cloudfront.net",
+      "https://d1ynmtnqbk8u47.cloudfront.net",
+      "https://d36a5h8e91jnrf.cloudfront.net",
+      "https://d3ix4ry4b12dad.cloudfront.net",
+      "https://d1ljihqku73jk2.cloudfront.net",
+      "https://d17qo1dtfpyo4c.cloudfront.net",
+      "https://d1beb4ibjcjgb4.cloudfront.net",
+      "https://d2p6lr9jxaswv2.cloudfront.net",
+      "https://df9kjyz6vfmqo.cloudfront.net",
+      "https://d29758rdk2ahcx.cloudfront.net",
+      "https://d1xd5km8jy1mct.cloudfront.net",
+      "https://d36l8uvdr9o0bm.cloudfront.net",
+      "https://d1irz1oufy29q9.cloudfront.net",
+      "https://d2gid9ydi5u955.cloudfront.net",
+      "https://d3bzz8wg40ub73.cloudfront.net",
+      "https://d122uvbtkzvuy3.cloudfront.net",
+      "https://raw.githack.com/achroma-ubg/svg/main/index.svg",
+      "https://script.google.com/macros/s/AKfycbzS7dkfmON6jQYGxLom-fxLgH1mGfsVaTK-94E0_7hvWfyeFO2hA7-zMPV42NKyaNnjZA/exec",
+      "https://script.google.com/macros/s/AKfycbxsr-KB81YM4jLka7shZhJVJqKnBfWt7lIE5oZvhlm0DFVCnX6PbGxBjW1qUg1RsankoQ/exec",
+      "https://script.google.com/macros/s/AKfycbxkvm5Z7IpIqAqXZAwEQKbWITysRmzY-QJqG8I6BJk1XW2VQGp5Hkke8BCUqa9E8vUHkA/exec",
+      "https://script.google.com/macros/s/AKfycbxkr6ChSni5E7VgGZxxNdSqkRPSsz85aM4wTrMBahcJsSMXo6GGxsFMCfptWqz5EcVLUQ/exec",
+      "https://script.google.com/macros/s/AKfycbydQyF47HfKHGtJTrogFbtQACIK-WnFzVT-5hKB8X5B0wQOwIypXnr-DqHACXGcxBnWVg/exec",
+      "https://script.google.com/macros/s/AKfycbz8y2FB98dCbw21mG54K4gZFvM_ypiO1vb8mF1YmnBAZ3KTnSt2EAUOqV-8nhKoLx28nA/exec",
+      "https://cdn.jsdelivr.net/gh/achroma-ubg/svg@latest/index.svg",
+      "https://fastly.jsdelivr.net/gh/achroma-ubg/svg@latest/index.svg",
+      "https://gcore.jsdelivr.net/gh/achroma-ubg/svg@latest/index.svg",
+      "https://testingcf.jsdelivr.net/gh/achroma-ubg/svg@latest/index.svg",
+      "https://originfastly.jsdelivr.net/gh/achroma-ubg/svg@latest/index.svg",
+      "https://quantil.jsdelivr.net/gh/achroma-ubg/svg@latest/index.svg",
+      "https://cdn.rawgit.com/achroma-ubg/svg/main/index.svg",
+      "https://cdn.jsdmirror.com/gh/achroma-ubg/svg@latest/index.svg",
+      "https://cdn.jsdmirror.cn/gh/achroma-ubg/svg@latest/index.svg",
+      "https://jsd.liiiu.cn/gh/achroma-ubg/svg@latest/index.svg",
+      "https://jsdelivr.b-cdn.net/gh/achroma-ubg/svg@latest/index.svg",
+      "https://objectstorage.uk-london-1.oraclecloud.com/n/lrqakfyhovf5/b/learn-maths-7k2/o/app.html",
+      "https://lrqakfyhovf5.objectstorage.uk-london-1.oci.customer-oci.com/n/lrqakfyhovf5/b/learn-maths-7k2/o/app.html"
+    ];
+
+    const PASSWORD = "insane";
+
+    const input = document.getElementById("pwd");
+    const btn = document.getElementById("btn");
+    const err = document.getElementById("err");
+    const ok = document.getElementById("ok");
+    const lock = document.getElementById("lockIcon");
+    const redirecting = document.getElementById("redirecting");
+    const linkDisplay = document.getElementById("linkDisplay");
+
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") check();
+    });
+
+    function check() {
+      const val = input.value.trim();
+      err.classList.remove("visible");
+      ok.classList.remove("visible");
+
+      if (val === PASSWORD) {
+        ok.textContent = "access granted";
+        ok.classList.add("visible");
+        lock.classList.add("unlocked");
+        btn.disabled = true;
+        input.disabled = true;
+
+        const randomLink = LINKS[Math.floor(Math.random() * LINKS.length)];
+        linkDisplay.textContent = randomLink;
+        redirecting.classList.add("visible");
+
+        setTimeout(() => {
+          window.location.href = randomLink;
+        }, 1500);
+      } else {
+        err.textContent = "incorrect password";
+        err.classList.add("visible");
+        input.value = "";
+        input.focus();
+      }
+    }
+
+    input.focus();
+  </script>
+<!-- password: insane -->
+</body>
+</html>
